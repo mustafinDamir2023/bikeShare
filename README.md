@@ -52,7 +52,66 @@
 ## 🚀 Установка и запуск (Local Development)
 
 1. Клонируйте репозиторий:
+
    ```bash
    git clone https://github.com/ваш-логин/bikeshare.git
    cd bikeshare
    ```
+
+2. Установите зависимости:
+
+```bash
+composer install
+```
+
+3. Скопируйте конфиг и настройте .env:
+
+```bash
+  cp .env.example .env
+```
+
+Укажите данные для подключения к вашей базе данных MySQL. Для работы карт добавьте ключ Yandex Maps.
+
+4. Сгенерируйте ключ приложения:
+
+```bash
+php artisan key:generate
+```
+
+5. Запустите миграции и сидеры:
+
+```bash
+php artisan migrate --seed
+```
+
+6. Запустите инфраструктуру (Redis и RabbitMQ) через Docker:
+
+```bash
+
+# Запуск Redis (порт 6379)
+
+docker run -d --name my-redis -p 6379:6379 redis
+
+# Запуск RabbitMQ (порт 5672 + панель управления 15672)
+
+docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
+```
+
+7. Запустите фоновые воркеры (в отдельных терминалах):
+
+```bash
+
+# Воркер для легких задач (чеки, SMS через Redis)
+
+php artisan queue:work
+
+# Воркер для важных событий (уведомления о ремонте через RabbitMQ)
+
+php artisan queue:work rabbitmq
+```
+
+8. Запустите локальный сервер:
+
+```bash
+php artisan serve
+```
