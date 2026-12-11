@@ -8,6 +8,7 @@ use App\Models\Station;
 use App\Models\Tariff;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class AdminController extends Controller
 {
@@ -49,6 +50,7 @@ class AdminController extends Controller
         ]);
 
         Station::create($data);
+        Cache::forget('stations_map_data');
 
         return redirect()->route('admin.stations')->with('success', 'Станция успешно добавлена!');
     }
@@ -79,6 +81,7 @@ class AdminController extends Controller
         ]);
 
         Bike::create($data);
+        Cache::forget('stations_map_data');
 
         return redirect()->route('admin.bikes')->with('success', 'Велосипед успешно добавлен!');
     }

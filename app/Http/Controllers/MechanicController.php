@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\BikeRepaired;
+use App\Events\BikeRepairedForClient;
 use App\Models\MaintenanceLog;
 use App\Models\MaintenanceRequest;
 use Illuminate\Support\Facades\Auth;
@@ -44,11 +46,18 @@ class MechanicController extends Controller
         // Меняем 'resolved' на 'done'
         $requestModel->update(['status' => 'done']);
 
+        // 2. Меняем статус велосипеда (для примера возвращаем в строй)
+        $bike = $requestModel->bike;
+        $bike->update(['status' => 'available']);
+
         MaintenanceLog::create([
             'request_id' => $requestModel->id,
             'mechanic_id' => Auth::id(),
             'action' => 'Успешно отремонтировал',
         ]);
+
+        BikeRepaired::dispatch($bike, 'available');
+        BikeRepairedForClient::dispatch($requestModel);
 
         return back()->with('success', 'Заявка успешно завершена!');
     }

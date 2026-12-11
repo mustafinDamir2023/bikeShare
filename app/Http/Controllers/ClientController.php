@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendRideReceipt;
+use App\Jobs\SendRideSms;
 use App\Models\Bike;
 use App\Models\Ride;
 use App\Models\Tariff;
@@ -9,6 +11,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 class ClientController extends Controller
 {
@@ -131,6 +134,7 @@ class ClientController extends Controller
 
         // 5. Меняем статус велосипеда на "в поездке"
         $bike->update(['status' => 'in_ride']);
+        Cache::forget('stations_map_data');
 
         return redirect()->route('rides.index')->with('success', 'Велосипед арендован! Удачной поездки.');
     }
@@ -194,6 +198,10 @@ class ClientController extends Controller
             'status' => 'available',
             'station_id' => $ride->start_station_id,
         ]);
+
+        SendRideReceipt::dispatch($ride);
+        SendRideSms::dispatch($ride);
+        Cache::forget('stations_map_data');
 
         return redirect()->route('rides.index')->with('success', 'Поездка завершена! Списано: '.number_format($cost, 2).' ₽.');
     }
